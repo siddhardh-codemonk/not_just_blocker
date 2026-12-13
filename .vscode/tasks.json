@@ -1,0 +1,9 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "build apk", "type": "shell", "command": "gradle assembleDebug", "group": "build" },
+    { "label": "install apk", "type": "shell", "command": "adb install -t app/build/outputs/apk/debug/app-debug.apk" },
+    { "label": "set device owner", "type": "shell", "command": "adb shell dpm set-device-owner com.notjustblocker.app/.AdminReceiver" },
+    { "label": "re-apply policy", "type": "shell", "command": "adb shell am broadcast -a com.notjustblocker.APPLY -n com.notjustblocker.app/.ApplyReceiver" }
+  ]
+}

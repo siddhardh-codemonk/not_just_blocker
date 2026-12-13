@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  not_just_blocker
+  - No INTERNET permission: the app cannot send anything anywhere.
+  - No launcher activity: no icon, no UI.
+  - testOnly="true": lets you remove it later with adb (dpm remove-active-admin).
+    Remove this flag only if you want removal to require a factory reset.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:label="not_just_blocker"
+        android:allowBackup="false"
+        android:testOnly="true">
+
+        <!-- Becomes device owner via: dpm set-device-owner -->
+        <receiver
+            android:name=".AdminReceiver"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+
+        <!--
+          Manual re-apply. Guarded by DUMP, which normal apps can't hold
+          but the adb shell has, so only adb or the system can trigger it.
+        -->
+        <receiver
+            android:name=".ApplyReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="com.notjustblocker.APPLY" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Re-apply after this app itself is updated. -->
+        <receiver
+            android:name=".UpdateReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
